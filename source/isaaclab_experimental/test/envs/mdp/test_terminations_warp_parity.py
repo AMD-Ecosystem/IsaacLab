@@ -50,6 +50,7 @@ from parity_helpers import (
 
 import isaaclab.envs.mdp.terminations as stable_term
 from isaaclab.managers.manager_term_cfg import TerminationTermCfg
+from isaaclab.test.utils import skip_without_graph_capture
 
 # ============================================================================
 # Fixtures
@@ -263,6 +264,7 @@ class TestTerminationParity:
         out.zero_()
         warp_term.joint_pos_out_of_manual_limit(warp_env, out, bounds=bounds, asset_cfg=cfg)
         # capture (including the zero)
+        skip_without_graph_capture(DEVICE)
         with wp.ScopedCapture() as cap:
             out.zero_()
             warp_term.joint_pos_out_of_manual_limit(warp_env, out, bounds=bounds, asset_cfg=cfg)

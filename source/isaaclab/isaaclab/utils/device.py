@@ -50,9 +50,11 @@ def reserve_cuda_graph_memory(device: str) -> None:
     """
     import warp as wp
 
+    from isaaclab.utils.warp.utils import supports_graph_capture
+
     warp_device = wp.get_device(device)
     if (
-        not warp_device.is_cuda
+        not supports_graph_capture(warp_device)
         or not warp_device.is_mempool_enabled
         or warp_device.is_capturing
         or warp_device.alias in _GRAPH_MEMORY_RESERVED_DEVICES

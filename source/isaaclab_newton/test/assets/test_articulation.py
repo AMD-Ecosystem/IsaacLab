@@ -27,7 +27,7 @@ from isaaclab_newton.physics import NewtonCfg, NewtonManager
 from isaaclab_newton.test.fixtures.mock_newton import backend_stub
 
 from isaaclab.sim import FrameView, SimulationCfg
-from isaaclab.test.utils import DeviceScope, launch_test_simulation, test_devices
+from isaaclab.test.utils import DeviceScope, launch_test_simulation, skip_without_graph_capture, test_devices
 
 launch_test_simulation(SimulationCfg(physics=NewtonCfg()))
 
@@ -446,6 +446,7 @@ def test_task_space_allocation_and_capture(device, first_property):
     properties = ("body_com_jacobian_w", "body_link_jacobian_w", "mass_matrix", "gravity_compensation_forces")
     assert all(getattr(data, f"_{name}_ta") is None for name in properties)
     assert data._jacobian_buf_flat is data._mass_matrix_full_buf is data._gravity_force_full_buf is None
+    skip_without_graph_capture(device)
     with wp.ScopedCapture(device=device) as capture:
         output = getattr(data, first_property)
     required = {first_property}
@@ -788,6 +789,7 @@ def test_newton_ordered_state_publishes_inside_captured_cuda_graph(device: str) 
         joint_ordering=_LEG_PUBLIC_JOINT_NAMES,
         body_ordering=_LEG_PUBLIC_BODY_NAMES,
     )
+    skip_without_graph_capture(device)
     sim_cfg = newton_sim_cfg(device, use_newton_actuators=False, use_cuda_graph=True)
     with build_simulation_context(sim_cfg=sim_cfg) as sim:
         articulation = spawn_assets({"robot": articulation_cfg})["robot"]

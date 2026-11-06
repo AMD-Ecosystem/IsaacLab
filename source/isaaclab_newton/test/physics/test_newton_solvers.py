@@ -42,6 +42,7 @@ from newton.solvers import SolverImplicitMPM, SolverMuJoCo, SolverXPBD
 
 from isaaclab.sim import SimulationContext
 from isaaclab.test.utils import test_devices
+from isaaclab.utils.warp.utils import supports_graph_capture
 
 
 def _model_stub(state_attributes=()) -> SimpleNamespace:
@@ -166,7 +167,7 @@ def test_mjwarp_authored_reset_imports_only_selected_worlds(device):
     qvel.fill_(-0.75)
     reset = functools.partial(MJWarpSolver.reset, cfg, solver, state, world_mask)
     reset()  # Warm the reset kernels with an empty mask before capture.
-    if not cfg.use_mujoco_cpu:
+    if not cfg.use_mujoco_cpu and supports_graph_capture(device):
         with wp.ScopedCapture(device=device) as capture:
             reset()
         reset = functools.partial(wp.capture_launch, capture.graph)

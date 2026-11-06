@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 import warp as wp
 
-from isaaclab.test.utils import test_devices
+from isaaclab.test.utils import skip_without_graph_capture, test_devices
 from isaaclab.utils.warp import math as warp_math
 from isaaclab.utils.warp.math import (
     acceleration_at_offset,
@@ -110,6 +110,7 @@ def test_heading_and_inverse_rotation_preserve_strides_and_replay(device):
                 heading.numpy().reshape(4), [math.pi / 2, 0, -math.pi / 2, -math.pi / 2], atol=1e-6
             )
             if wp.get_device(device).is_cuda:
+                skip_without_graph_capture(device)
                 with wp.ScopedCapture(device=device) as capture:
                     wp.launch(inverse, shape, [quat, vector, rotated])
                     wp.launch(yaw, shape, [forward, quat, heading])

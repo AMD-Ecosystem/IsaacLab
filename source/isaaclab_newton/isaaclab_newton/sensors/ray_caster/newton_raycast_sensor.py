@@ -20,6 +20,7 @@ from isaaclab.sensors.ray_caster.base_ray_caster import BaseRayCaster
 from isaaclab.sensors.ray_caster.kernels import ALIGNMENT_BASE, update_ray_caster_kernel
 from isaaclab.utils.version import has_kit
 from isaaclab.utils.warp import ProxyArray
+from isaaclab.utils.warp.utils import supports_graph_capture
 
 from isaaclab_newton.physics import NewtonBackendCfg, NewtonBuilderCfg, newton_backend
 
@@ -344,7 +345,7 @@ class NewtonRaycastSensor(_NewtonRayCasterPoseMixin, BaseRayCaster):
             backend.state_0.body_q = poses.transforms
         if backend.geometry_offsets:
             provider.get_geometry_points(output=backend.state_0.particle_q, offsets=backend.geometry_offsets)
-        use_graph = self.cfg.use_cuda_graph and backend.device.is_cuda
+        use_graph = self.cfg.use_cuda_graph and supports_graph_capture(backend.device)
         timestamp = provider.backend.transforms_timestamp + provider.backend.geometry_timestamp
         backend.refit_bvh(timestamp, use_cuda_graph=use_graph)
         if not use_graph:

@@ -85,6 +85,9 @@ class GPUInfoRecorder(MeasurementDataRecorder):
 
             cuda_version = getattr(torch_version, "cuda", None)
             self._gpu_hardware_info["cuda_version"] = cuda_version if cuda_version else "Unknown"
+            hip_version = getattr(torch_version, "hip", None)
+            if hip_version:
+                self._gpu_hardware_info["hip_version"] = hip_version
 
         with contextlib.suppress(Exception):
             import pynvml
@@ -227,6 +230,8 @@ class GPUInfoRecorder(MeasurementDataRecorder):
         metadata.append(
             StringMetadata(name="cuda_version", data=self._gpu_hardware_info.get("cuda_version", "Unknown"))
         )
+        if "hip_version" in self._gpu_hardware_info:
+            metadata.append(StringMetadata(name="hip_version", data=self._gpu_hardware_info["hip_version"]))
 
         # Per-device hardware info as a dict
         devices_data = {}

@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING
 
 import warp as wp
 
+from isaaclab.utils.warp.utils import supports_graph_capture
+
 from .newton_visualizer import NewtonGLVisualizer, NewtonRTXVisualizer
 
 if TYPE_CHECKING:
@@ -100,7 +102,7 @@ class ParticleSurfaceRenderer:
         self._empty_normals = wp.empty(0, dtype=wp.vec3, device=self._model.device)
         self._surface_mesh = None
         self._surface_graph = None
-        if use_cuda_graph and self._model.device.is_cuda:
+        if use_cuda_graph and supports_graph_capture(self._model.device):
             self._surface_mesh = self._extract_surface()
             with wp.ScopedCapture(device=self._model.device) as capture:
                 self._surface_mesh = self._extract_surface()

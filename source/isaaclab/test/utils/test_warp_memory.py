@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 import warp as wp
 
-from isaaclab.test.utils import DeviceScope, test_devices
+from isaaclab.test.utils import DeviceScope, skip_without_graph_capture, test_devices
 from isaaclab.utils.warp import memory
 from isaaclab.utils.warp.launch_cache import _WarpLaunchCache
 
@@ -141,6 +141,7 @@ def test_generated_operations_replay_changed_strided_inputs_and_selectors(device
 
         selected_copy()
         wp.launch(memory.make_masked_fill(wp.float32, 2), (2, 3), [8.0, row_mask, column_mask, target])
+        skip_without_graph_capture(device)
         with wp.ScopedCapture(device=device) as capture:
             cache.launch("concat", memory.concat, pos, quat, output)
             selected_copy()
@@ -212,6 +213,7 @@ def test_mask_resolution_replays_device_indices_and_rejects_capture_uploads(devi
     memory.resolve_1d_mask(ids=ids, **kwargs)
     host_ids = torch.tensor([1], dtype=torch.int32)
     # The target's capture state matters even if another device is the Python default.
+    skip_without_graph_capture(device)
     with wp.ScopedDevice("cpu"), wp.ScopedCapture(device=device) as capture:
         with pytest.raises(RuntimeError, match="upload host selectors"):
             memory.resolve_1d_mask(ids=[1], **kwargs)

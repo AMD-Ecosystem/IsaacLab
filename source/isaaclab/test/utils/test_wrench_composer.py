@@ -19,7 +19,7 @@ import pytest
 import torch
 import warp as wp
 
-from isaaclab.test.utils import DeviceScope, test_devices
+from isaaclab.test.utils import DeviceScope, skip_without_graph_capture, test_devices
 from isaaclab.utils.warp import ProxyArray
 from isaaclab.utils.wrench_composer import WrenchComposer
 
@@ -516,6 +516,7 @@ def test_generated_writers_replay_changed_inputs_under_cuda_capture(device):
             return composer.out_force_b, composer.out_torque_b
 
         write_and_compose()  # Warm up the specializations used by this execution path.
+        skip_without_graph_capture(device)
         with wp.ScopedCapture(device=device) as capture:
             force, torque = write_and_compose()
         global_force.fill_(wp.vec3f(0, 3, 0))

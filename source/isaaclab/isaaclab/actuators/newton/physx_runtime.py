@@ -13,6 +13,8 @@ from typing import TYPE_CHECKING, Any
 
 import warp as wp
 
+from isaaclab.utils.warp.utils import supports_graph_capture
+
 from .adapter import NewtonActuatorAdapter, build_implicit_dof_mask
 from .physx_wrapper import PhysxActuatorWrapper
 
@@ -115,7 +117,7 @@ class PhysxActuatorRuntime:
                     "stateful Newton actuators cannot run inside an outer CUDA graph capture; "
                     "let the host actuator runtime manage their alternating graphs"
                 )
-            if self.adapter.is_all_graphable and device.is_cuda and not device.is_capturing:
+            if self.adapter.is_all_graphable and supports_graph_capture(device) and not device.is_capturing:
                 if self.native_actuator_graphs is None:
                     self._capture_native_actuator_graphs(collection, dt)
                 if self.native_actuator_graphs:

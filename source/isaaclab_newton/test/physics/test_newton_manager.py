@@ -47,7 +47,7 @@ from newton.solvers import SolverImplicitMPM, SolverKamino, SolverMuJoCo, Solver
 from isaaclab.physics import PhysicsEvent
 from isaaclab.scene_data import SceneDataFormat, SceneDataProvider
 from isaaclab.sim import SimulationCfg, SimulationContext, build_simulation_context
-from isaaclab.test.utils import DeviceScope, test_devices
+from isaaclab.test.utils import DeviceScope, skip_without_graph_capture, test_devices
 
 # ----- Configuration and lifecycle -------------------------------------------------------
 
@@ -479,6 +479,7 @@ def test_model_changes_notify_the_solver_once_per_step_and_warn_once_when_ignore
 def test_step_runs_eagerly_once_then_replays_a_graph_only_when_the_solver_supports_capture(monkeypatch, supported):
     events, replays = [], []
     monkeypatch.setattr(newton_backend, "capture_graph", lambda device, segment, relaxed=False: segment)
+    monkeypatch.setattr(newton_backend, "supports_graph_capture", lambda device: True)
     monkeypatch.setattr(wp, "capture_launch", lambda segment: (replays.append(segment), segment()))
     backend = _recording_backend(events, device="cuda:0", captures=supported)
 
@@ -607,6 +608,8 @@ def _two_solver_configs() -> list[tuple[NewtonCfg, int]]:
 @pytest.mark.parametrize("device", test_devices(DeviceScope.CUDA))
 def test_backends_with_different_solvers_step_side_by_side(device, captured):
     """Each backend advances only its own model and matches a backend stepped alone."""
+    if captured:
+        skip_without_graph_capture(device)
     pair = [_pendulums(cfg, decimation, device, captured=captured) for cfg, decimation in _two_solver_configs()]
     alone = [_pendulums(cfg, decimation, device) for cfg, decimation in _two_solver_configs()]
     start = [backend.state_0.joint_q.numpy().copy() for backend in pair]
@@ -711,6 +714,7 @@ def test_queries_share_one_bvh_refit_per_publication(monkeypatch, cloth, device)
 @pytest.mark.parametrize("device", test_devices(DeviceScope.CUDA))
 def test_bvh_refit_captures_a_model_without_rigid_bodies(device):
     """A particle-only model has no ``body_q``; its refit is still captured and replayed once per publication."""
+    skip_without_graph_capture(device)
     builder = newton.ModelBuilder()
     for position in ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)):
         builder.add_particle(pos=wp.vec3(position), vel=wp.vec3(), mass=1.0)
@@ -742,6 +746,7 @@ def test_captured_step_holds_staged_forces_and_recaptures_after_decimation_chang
     monkeypatch, solver_cfg, relaxed_capture, num_substeps, decimation
 ):
     """The first step runs eagerly, later steps replay; staged forces hold for every substep and callbacks run once."""
+    skip_without_graph_capture("cuda:0")
     sim_cfg = SimulationCfg(
         dt=0.005,
         device="cuda:0",

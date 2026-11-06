@@ -17,7 +17,7 @@ from isaaclab_newton.sensors.pva.pva_data import PvaData as NewtonPvaData
 from isaaclab.sensors.frame_transformer.kernels import frame_transformer_update_kernel
 from isaaclab.sensors.imu.kernels import imu_update_kernel
 from isaaclab.sensors.pva.kernels import make_pva_update, pva_reset_kernel
-from isaaclab.test.utils import DeviceScope, test_devices
+from isaaclab.test.utils import DeviceScope, skip_without_graph_capture, test_devices
 
 pytestmark = pytest.mark.unit
 
@@ -155,6 +155,7 @@ def test_pva_partial_outputs_replay_and_reset_aliases(device):
     ]
     kernel = make_pva_update(data.data_types)
     wp.launch(kernel, 2, args, device=device)
+    skip_without_graph_capture(device)
     with wp.ScopedCapture(device=device) as capture:
         wp.launch(kernel, 2, args, device=device)
     pose.fill_(wp.transformf(wp.vec3f(0), wp.quatf(0, 0, 0, 1)))
@@ -268,6 +269,7 @@ def test_packed_sensor_readers_follow_buffers_through_capture_and_recreation(bac
         np.testing.assert_array_equal(
             held.warp.numpy(), np.broadcast_to([2, 2, 2, 0, 0, 0, 1], held.warp.numpy().shape)
         )
+        skip_without_graph_capture(device)
         with wp.ScopedCapture(device=device) as capture:
             assert getattr(data, field) is held
         pos.fill_(wp.vec3f(3.0))

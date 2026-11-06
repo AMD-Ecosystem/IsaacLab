@@ -13,6 +13,7 @@ from isaaclab_newton.controllers.ik.newton_ik_solver_cfg import NewtonIKSolverCf
 from isaaclab_newton.physics import newton_backend
 
 from isaaclab.utils.version import has_kit
+from isaaclab.utils.warp.utils import supports_graph_capture
 
 
 class CapturedNewtonIKSolver(NewtonIKSolver):
@@ -29,7 +30,7 @@ class CapturedNewtonIKSolver(NewtonIKSolver):
 
     def solve(self, joint_pos: wp.array) -> wp.array:
         """Solve from current joint positions [m or rad], using the native output buffer."""
-        if not joint_pos.device.is_cuda or joint_pos.device.is_capturing:
+        if not supports_graph_capture(joint_pos.device) or joint_pos.device.is_capturing:
             return super().solve(joint_pos)
         if joint_pos.shape != self.joint_q_out.shape:
             raise ValueError(f"Expected IK seed shape {self.joint_q_out.shape}, got {joint_pos.shape}.")

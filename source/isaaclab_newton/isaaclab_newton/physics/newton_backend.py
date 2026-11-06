@@ -26,6 +26,7 @@ from isaaclab.sim import SimulationContext
 from isaaclab.utils.buffers import TimestampedBuffer
 from isaaclab.utils.timer import Timer
 from isaaclab.utils.version import has_kit
+from isaaclab.utils.warp.utils import supports_graph_capture
 
 from isaaclab_newton.renderers.visual_material import VisualMaterialWriter
 
@@ -257,7 +258,7 @@ class NewtonBackend:
             callback()
         solver_cls.eval_fk(solver_cfg, solver, state_0, None, None)
         self.capture = None
-        if self.cfg.use_cuda_graph and self.device.is_cuda:
+        if self.cfg.use_cuda_graph and supports_graph_capture(self.device):
             if solver_cls.supports_capture(solver_cfg, solver):
                 self.capture = lambda fn: capture_graph(
                     self.device, fn, relaxed=relaxed_capture is not None and relaxed_capture()
@@ -480,7 +481,7 @@ class NewtonBackend:
         if cache.timestamp == timestamp:
             return
         cache.timestamp = timestamp
-        if not (use_cuda_graph and self.device.is_cuda):
+        if not (use_cuda_graph and supports_graph_capture(self.device)):
             self._refit_bvh()
             return
         pointers = self.state_pointers()

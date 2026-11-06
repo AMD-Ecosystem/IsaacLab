@@ -31,6 +31,8 @@ from parity_helpers import (
     copy_np_to_wp,
 )
 
+from isaaclab.test.utils import skip_without_graph_capture
+
 # ============================================================================
 # Fixtures
 # ============================================================================
@@ -144,6 +146,7 @@ class TestEventCapturedDataMutation:
         )
 
         # Capture
+        skip_without_graph_capture(DEVICE)
         with wp.ScopedCapture() as cap:
             warp_evt.reset_joints_by_offset(
                 warp_env, mask, position_range=(0.0, 0.0), velocity_range=(0.0, 0.0), asset_cfg=cfg
@@ -172,6 +175,7 @@ class TestEventCapturedDataMutation:
         warp_evt.reset_joints_by_scale(
             warp_env, mask, position_range=(1.0, 1.0), velocity_range=(1.0, 1.0), asset_cfg=cfg
         )
+        skip_without_graph_capture(DEVICE)
         with wp.ScopedCapture() as cap:
             warp_evt.reset_joints_by_scale(
                 warp_env, mask, position_range=(1.0, 1.0), velocity_range=(1.0, 1.0), asset_cfg=cfg
@@ -203,6 +207,7 @@ class TestEventCapturedDataMutation:
         }
 
         warp_evt.push_by_setting_velocity(warp_env, mask, velocity_range=zero_range)
+        skip_without_graph_capture(DEVICE)
         with wp.ScopedCapture() as cap:
             warp_evt.push_by_setting_velocity(warp_env, mask, velocity_range=zero_range)
 
@@ -224,6 +229,7 @@ class TestEventCapturedDataMutation:
         mask = wp.array([i < NUM_ENVS // 2 for i in range(NUM_ENVS)], dtype=wp.bool, device=DEVICE)
 
         warp_evt.apply_external_force_torque(warp_env, mask, force_range=(2.0, 2.0), torque_range=(3.0, 3.0))
+        skip_without_graph_capture(DEVICE)
         with wp.ScopedCapture() as cap:
             warp_evt.apply_external_force_torque(warp_env, mask, force_range=(2.0, 2.0), torque_range=(3.0, 3.0))
         composer = warp_env.scene["robot"].permanent_wrench_composer

@@ -10,6 +10,8 @@ from typing import Any
 
 import warp as wp
 
+from isaaclab.utils.warp.utils import supports_graph_capture
+
 
 class WarpGraphCache:
     """Caches Warp CUDA graphs by stage name: captures on first call, replays after.
@@ -62,6 +64,9 @@ class WarpGraphCache:
         if graph is not None:
             wp.capture_launch(graph)
             return self._results[stage]
+        device = wp.get_device()
+        if device.is_cuda and not supports_graph_capture(device):
+            return fn(*args, **kwargs)
         # Warm-up: run eagerly to flush first-call allocations / hasattr guards.
         fn(*args, **kwargs)
         # Capture: allocations already done, only wp.launch calls are recorded.

@@ -21,6 +21,7 @@ from isaaclab.renderers.camera_render_spec import CameraRenderSpec
 from isaaclab.scene_data import REQUIRES_STAGE_AND_MODEL, SceneDataFormat
 from isaaclab.sim import SimulationContext
 from isaaclab.utils.version import has_kit
+from isaaclab.utils.warp.utils import supports_graph_capture
 from isaaclab.utils.warp.warp_math import replace_background_depth_wp
 
 from ..physics import NewtonBackendCfg, newton_backend
@@ -591,7 +592,7 @@ class NewtonWarpRenderer(BaseRenderer):
         if backend.geometry_offsets:
             provider.get_geometry_points(output=backend.state_0.particle_q, offsets=backend.geometry_offsets)
         # Native triangle-mesh updates read back indices and may allocate after pointer swaps.
-        use_graph = self.cfg.use_cuda_graph and backend.device.is_cuda and backend.model.tri_count == 0
+        use_graph = self.cfg.use_cuda_graph and supports_graph_capture(backend.device) and backend.model.tri_count == 0
         timestamp = provider.backend.transforms_timestamp + provider.backend.geometry_timestamp
         backend.refit_bvh(timestamp, use_cuda_graph=use_graph)
         if not use_graph:

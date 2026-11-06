@@ -21,6 +21,7 @@ import warp as wp
 
 from isaaclab.envs.mdp.commands.commands_cfg import UniformPoseCommandCfg
 from isaaclab.envs.mdp.commands.pose_command import UniformPoseCommand
+from isaaclab.test.utils import skip_without_graph_capture
 from isaaclab.utils.warp import ProxyArray
 
 # ---------------------------------------------------------------------------
@@ -122,6 +123,7 @@ def run_warp_captured_mutated(func, env, mutate, shape=(NUM_ENVS,), dtype=wp.flo
     """
     out = wp.zeros(shape, dtype=dtype, device=device)
     func(env, out, **kwargs)  # warm-up outside the capture
+    skip_without_graph_capture(device)
     with wp.ScopedCapture() as capture:
         func(env, out, **kwargs)
     mutate()
