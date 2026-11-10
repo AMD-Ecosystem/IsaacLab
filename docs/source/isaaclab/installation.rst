@@ -579,7 +579,9 @@ AMD Instinct MI300X (``gfx942``) on Linux x86_64. Isaac Sim, the OV backends, an
 need NVIDIA GPUs and are not available on this path.
 
 Warp runs graph-capturing code eagerly on HIP devices, so ``use_cuda_graph`` settings have no effect there. Warp
-textures are not supported on HIP devices, so the Newton Warp renderer cannot load textured meshes.
+textures are not supported on HIP devices, so the Newton Warp renderer cannot load textured meshes. Newton's VBD
+solver does not run on HIP devices because its kernels fail to link (``nextafterf`` is undefined); use the MuJoCo
+Warp, XPBD, or Featherstone solver instead.
 
 Create a Python 3.12 environment in the Isaac Lab checkout and install PyTorch together with the matching ROCm SDK
 from AMD's package index. The index path selects the GPU family, here ``gfx94X-dcgpu`` for MI300:
@@ -592,7 +594,7 @@ from AMD's package index. The index path selects the GPU family, here ``gfx94X-d
       --extra-index-url https://repo.amd.com/rocm/whl/gfx94X-dcgpu/ \
       torch==2.11.0+rocm7.13.0 torchvision==0.26.0+rocm7.13.0 "rocm[libraries,devel]==7.13.0"
    export ROCM_PATH=$(rocm-sdk path --root)
-   export LD_LIBRARY_PATH=$ROCM_PATH/lib
+   export LD_LIBRARY_PATH=$ROCM_PATH/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 
 Keep ``ROCM_PATH`` and ``LD_LIBRARY_PATH`` set whenever you run Isaac Lab: Warp compiles kernels at runtime and
 looks up the ROCm headers and libraries through them.
