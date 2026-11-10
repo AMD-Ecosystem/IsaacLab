@@ -7,6 +7,7 @@ import logging
 import os
 import re
 import select
+import shutil
 import subprocess
 import sys
 import threading
@@ -160,13 +161,20 @@ def execute_job(
         import torch
 
         try:
-            result = subprocess.run(
-                ["nvidia-smi", "--query-gpu=name,memory.free,serial", "--format=csv,noheader,nounits"],
-                capture_output=True,
-                check=True,
-                text=True,
-            )
-            output = result.stdout.strip().split("\n")
+            if shutil.which("nvidia-smi") is not None:
+                result = subprocess.run(
+                    ["nvidia-smi", "--query-gpu=name,memory.free,serial", "--format=csv,noheader,nounits"],
+                    capture_output=True,
+                    check=True,
+                    text=True,
+                )
+                output = result.stdout.strip().split("\n")
+            else:
+                # Without nvidia-smi (for example on ROCm), list the GPUs visible to PyTorch instead.
+                output = [
+                    f"{torch.cuda.get_device_name(i)}, {torch.cuda.mem_get_info(i)[0] // 2**20}, N/A"
+                    for i in range(torch.cuda.device_count())
+                ]
             for gpu_info in output:
                 name, memory_free, serial = gpu_info.split(", ")
                 result_details.append(
