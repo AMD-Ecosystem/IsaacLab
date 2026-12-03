@@ -1,0 +1,18 @@
+diff --git a/hiprt/impl/Context.cpp b/hiprt/impl/Context.cpp
+--- a/hiprt/impl/Context.cpp
++++ b/hiprt/impl/Context.cpp
+@@ -940,7 +940,13 @@ void Context::buildKernelsFromBitcode(
+ 		*this, funcNames, moduleName, bitcodeBinary, numGeomTypes, numRayTypes, funcNameSets, functions, cache );
+ }
+
+-void Context::setCacheDir( const std::filesystem::path& path ) { m_compiler.setCacheDir( path ); }
++void Context::setCacheDir( const std::filesystem::path& path )
++{
++	m_compiler.setCacheDir( path );
++	// Orochi keeps its own cache for the kernels of its parallel primitives (radix sort) and
++	// defaults it to "./cache/", a directory in whatever the current working directory is.
++	if ( !path.empty() ) m_oroutils.m_cacheDirectory = path.string() + "/";
++}
+
+ uint32_t Context::getSMCount() const
+ {

@@ -1,0 +1,68 @@
+diff --git a/hiprt/impl/BvhImporter.h b/hiprt/impl/BvhImporter.h
+index 1e2e5be..962a506 100644
+--- a/hiprt/impl/BvhImporter.h
++++ b/hiprt/impl/BvhImporter.h
+@@ -410,6 +410,12 @@ void BvhImporter::update(
+ 		GET_ARG_LIST( BvhBuilderKernels ) );
+ 	resetCountersAndUpdateLeavesKernel.setArgs( { header, primitives, boxNodes, primNodes } );
+ 	resetCountersAndUpdateLeavesKernel.launch( resetThreadCount, stream );
++	// For scenes, thread i converts frame i while other threads of the same
++	// launch read frame primIndex for the instance inverse matrix, so a read
++	// can still see the previous update's frame. A second launch reads only
++	// converted frames (and rewrites the same values).
++	if constexpr ( std::is_same<Header, SceneHeader>::value )
++		resetCountersAndUpdateLeavesKernel.launch( resetThreadCount, stream );
+
+ 	Kernel fitBoundsKernel = compiler.getKernel(
+ 		context,
+diff --git a/hiprt/impl/LbvhBuilder.h b/hiprt/impl/LbvhBuilder.h
+index e8ff039..7321a1e 100644
+--- a/hiprt/impl/LbvhBuilder.h
++++ b/hiprt/impl/LbvhBuilder.h
+@@ -472,6 +472,12 @@ void LbvhBuilder::update(
+ 		GET_ARG_LIST( BvhBuilderKernels ) );
+ 	resetCountersAndUpdateLeavesKernel.setArgs( { header, primitives, boxNodes, primNodes } );
+ 	resetCountersAndUpdateLeavesKernel.launch( resetThreadCount, stream );
++	// For scenes, thread i converts frame i while other threads of the same
++	// launch read frame primIndex for the instance inverse matrix, so a read
++	// can still see the previous update's frame. A second launch reads only
++	// converted frames (and rewrites the same values).
++	if constexpr ( std::is_same<Header, SceneHeader>::value )
++		resetCountersAndUpdateLeavesKernel.launch( resetThreadCount, stream );
+
+ 	Kernel fitBoundsKernel = compiler.getKernel(
+ 		context,
+diff --git a/hiprt/impl/PlocBuilder.h b/hiprt/impl/PlocBuilder.h
+index 05eceab..badc4e5 100644
+--- a/hiprt/impl/PlocBuilder.h
++++ b/hiprt/impl/PlocBuilder.h
+@@ -482,6 +482,12 @@ void PlocBuilder::update(
+ 		GET_ARG_LIST( BvhBuilderKernels ) );
+ 	resetCountersAndUpdateLeavesKernel.setArgs( { header, primitives, boxNodes, primNodes } );
+ 	resetCountersAndUpdateLeavesKernel.launch( resetThreadCount, stream );
++	// For scenes, thread i converts frame i while other threads of the same
++	// launch read frame primIndex for the instance inverse matrix, so a read
++	// can still see the previous update's frame. A second launch reads only
++	// converted frames (and rewrites the same values).
++	if constexpr ( std::is_same<Header, SceneHeader>::value )
++		resetCountersAndUpdateLeavesKernel.launch( resetThreadCount, stream );
+
+ 	Kernel fitBoundsKernel = compiler.getKernel(
+ 		context,
+diff --git a/hiprt/impl/SbvhBuilder.h b/hiprt/impl/SbvhBuilder.h
+index 80906e4..1c802fe 100644
+--- a/hiprt/impl/SbvhBuilder.h
++++ b/hiprt/impl/SbvhBuilder.h
+@@ -694,6 +694,12 @@ void SbvhBuilder::update(
+ 		GET_ARG_LIST( BvhBuilderKernels ) );
+ 	resetCountersAndUpdateLeavesKernel.setArgs( { header, primitives, boxNodes, primNodes } );
+ 	resetCountersAndUpdateLeavesKernel.launch( resetThreadCount, stream );
++	// For scenes, thread i converts frame i while other threads of the same
++	// launch read frame primIndex for the instance inverse matrix, so a read
++	// can still see the previous update's frame. A second launch reads only
++	// converted frames (and rewrites the same values).
++	if constexpr ( std::is_same<Header, SceneHeader>::value )
++		resetCountersAndUpdateLeavesKernel.launch( resetThreadCount, stream );
+
+ 	Kernel fitBoundsKernel = compiler.getKernel(
+ 		context,

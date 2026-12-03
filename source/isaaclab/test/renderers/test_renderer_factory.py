@@ -16,7 +16,7 @@ pytest.importorskip("isaaclab_physx")
 pytest.importorskip("isaaclab_newton")
 pytest.importorskip("isaaclab_ov")
 
-from isaaclab_newton.renderers import NewtonWarpRendererCfg
+from isaaclab_newton.renderers import HiprtRendererCfg, NewtonWarpRendererCfg
 from isaaclab_ov.renderers import OVRTXRendererCfg
 from isaaclab_physx.renderers import IsaacRtxRendererCfg
 
@@ -63,10 +63,18 @@ def test_renderer_factory_backend_mapping():
     """Renderer._get_backend maps config renderer_type to correct backend."""
     assert Renderer._get_backend(IsaacRtxRendererCfg()) == "physx"
     assert Renderer._get_backend(NewtonWarpRendererCfg()) == "newton"
+    assert Renderer._get_backend(HiprtRendererCfg()) == "hiprt"
     assert Renderer._get_backend(OVRTXRendererCfg()) == "ov"
 
     # If someone decide to hack and specify renderer_type it should default to physx
     assert Renderer._get_backend(Mock(renderer_type="unknown")) == "physx"
+
+
+def test_renderer_factory_loads_hiprt_from_the_newton_package():
+    """The HIPRT backend has no package of its own: its renderer class is looked up in isaaclab_newton."""
+    assert Renderer._get_module_name("hiprt") == "isaaclab_newton.renderers"
+    assert Renderer._get_module_name("newton") == "isaaclab_newton.renderers"
+    assert Renderer._get_module_name("ov") == "isaaclab_ov.renderers"
 
 
 @pytest.mark.parametrize(
@@ -75,8 +83,9 @@ def test_renderer_factory_backend_mapping():
         (IsaacRtxRendererCfg, "IsaacRtxRenderer"),
         (NewtonWarpRendererCfg, "NewtonWarpRenderer"),
         (OVRTXRendererCfg, "OVRTXRenderer"),
+        (HiprtRendererCfg, "HiprtRenderer"),
     ],
-    ids=["IsaacRtxRendererCfg", "NewtonWarpRendererCfg", "OVRTXRendererCfg"],
+    ids=["IsaacRtxRendererCfg", "NewtonWarpRendererCfg", "OVRTXRendererCfg", "HiprtRendererCfg"],
 )
 def test_renderer_factory_returns_correct_backend(cfg_cls, expected_class_name):
     """Renderer(cfg) returns instance of correct class when registry is populated."""

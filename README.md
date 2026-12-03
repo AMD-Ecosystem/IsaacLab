@@ -128,8 +128,9 @@ community and beyond!
 ## License
 
 The Isaac Lab framework is released under [BSD-3 License](LICENSE). The `isaaclab_mimic` extension and its
-corresponding standalone scripts are released under [Apache 2.0](LICENSE-mimic). The license files of its
-dependencies and assets are present in the [`docs/licenses`](docs/licenses) directory.
+corresponding standalone scripts are released under [Apache 2.0](LICENSE-mimic). The core of the HIPRT renderer
+(`source/isaaclab_newton/isaaclab_newton/renderers/hiprt`) is released under the [MIT License](LICENSE-hiprt). The
+license files of its dependencies and assets are present in the [`docs/licenses`](docs/licenses) directory.
 
 Note that full-featured workflows (PhysX, RTX rendering, ROS, URDF/MJCF importers) require
 [Isaac Sim](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html), which includes

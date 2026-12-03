@@ -7,7 +7,7 @@ Isaac Lab uses a pluggable renderer architecture to support different rendering 
 The :class:`~isaaclab.renderers.BaseRenderer` abstract base class defines the interface that all renderer
 implementations must follow.
 
-Isaac Lab supports three rendering backends:
+Isaac Lab supports four rendering backends:
 
 - **Isaac RTX renderer** (``IsaacRtxRendererCfg``) — NVIDIA's Omniverse RTX rendering pipeline
   running inside Isaac Sim. Requires Isaac Sim. Best for photorealistic rendering, full camera
@@ -17,6 +17,10 @@ Isaac Lab supports three rendering backends:
 - **Newton Warp renderer** (``NewtonWarpRendererCfg``) — A lightweight GPU-accelerated renderer
   built on NVIDIA Warp. Works with the Newton physics backend and does **not** require Isaac Sim
   (kit-less mode). Ideal for training workflows where full RTX fidelity is not needed.
+- **HIPRT renderer** (``HiprtRendererCfg``) — Draws the scene of the Newton Warp renderer on an
+  AMD GPU with `HIPRT <https://github.com/GPUOpen-LibrariesAndSDKs/HIPRT>`_, AMD's ray tracing
+  library for HIP. Works with the Newton physics backend and does **not** require Isaac Sim.
+  See :ref:`overview_renderers_hiprt`.
 
 Choosing a renderer backend
 ----------------------------
@@ -31,6 +35,9 @@ Choosing a renderer backend
 |                     | ``isaaclab_ov`` + ``ovrtx``)  | requiring Isaac Sim             |
 +---------------------+-------------------------------+---------------------------------+
 | Newton Warp         | No (kit-less)                 | Newton backend, fast training   |
++---------------------+-------------------------------+---------------------------------+
+| HIPRT               | No (kit-less; needs a ROCm    | Newton backend, color cameras   |
+|                     | build of PyTorch and HIPRT)   | on AMD GPUs                     |
 +---------------------+-------------------------------+---------------------------------+
 
 .. note::
@@ -146,6 +153,63 @@ Or install manually with pip (note the ``[ovrtx]`` extra and the extra index URL
 .. note::
 
    The :class:`~isaaclab.renderers.BaseRenderer` class is under active development and may change without notice.
+
+.. _overview_renderers_hiprt:
+
+Using the HIPRT renderer
+------------------------
+
+The HIPRT renderer traces the color outputs (``rgb`` and ``rgba``) of a camera on an AMD GPU. It reads
+the Newton model and the body poses that the Newton Warp renderer reads and reproduces its shading, so
+a camera can switch between the two renderers without the image changing: on the scene of the
+renderer's test, more than 99% of the pixels are identical and the rest differ by one 8-bit level.
+All environments are traced in one kernel launch.
+
+**Requirements.** An AMD GPU supported by ROCm, a ROCm SDK with ``hipcc``, CMake, a C++17 compiler
+and a ROCm build of PyTorch.
+
+**Build HIPRT.** HIPRT is not shipped with Isaac Lab. Build it once:
+
+.. code-block:: bash
+
+   HIP_PATH=/opt/rocm bash source/isaaclab_newton/isaaclab_newton/renderers/hiprt/build_hiprt.sh
+
+The script clones HIPRT at a pinned commit, applies the patches next to it and installs the result
+under ``~/.cache/isaaclab/hiprt``. Set ``HIPRT_PATH`` (source tree) and ``HIPRT_PREFIX`` (install
+prefix) to use other locations, for the build and at run time. With ROCm installed from pip packages,
+``HIP_PATH`` is the output of ``hipconfig --path``, and the directory of ``libamdhip64.so`` has to be
+on ``LD_LIBRARY_PATH``. The first camera compiles a PyTorch extension and the trace kernel, which
+takes about half a minute; both are cached.
+
+**Select the renderer.** Tasks whose cameras use
+:class:`~isaaclab_tasks.utils.presets.MultiBackendRendererCfg` take it from the command line:
+
+.. code-block:: bash
+
+   python train.py --task=Isaac-Cartpole-Camera-Presets-Direct-v0 --device cpu \
+       physics=newton_mjwarp renderer=hiprt_renderer presets=rgb
+
+In a task of your own, set it on the camera configuration:
+
+.. code-block:: python
+
+   from isaaclab_newton.renderers import HiprtRendererCfg
+
+   camera_cfg = CameraCfg(..., renderer_cfg=HiprtRendererCfg())
+
+**What to expect.**
+
+- ``HiprtRendererCfg`` extends ``NewtonWarpRendererCfg``; the settings of the Newton Warp renderer
+  (shadows, textures, ambient lighting, backface culling, maximum distance) apply to both.
+- The simulation and HIPRT may sit on different devices: ``HiprtRendererCfg.hiprt_device`` selects
+  the GPU that traces. The tested setup runs Newton on the CPU (``--device cpu``) and HIPRT on the
+  GPU; each frame then copies the body poses to the GPU and the 8-bit image back.
+- Depth, normals, albedo, HDR color and instance segmentation are not traced by HIPRT. The Newton
+  Warp renderer renders them on the simulation device, as it does on its own.
+- Rigid shapes are drawn: boxes, spheres, capsules, cylinders, cones, ellipsoids, planes and meshes.
+  Height fields and Gaussians are not.
+- A camera with ``CameraCfg.isp_cfg`` is refused: the ISP pipeline produces the color output from
+  the Newton Warp renderer's HDR image. Use ``NewtonWarpRendererCfg`` for such cameras.
 
 See Also
 --------

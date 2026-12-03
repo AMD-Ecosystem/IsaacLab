@@ -51,7 +51,16 @@ repos:
           - --license-filepath
           - .github/LICENSE_HEADER.txt
           - --use-current-year
-        exclude: "source/isaaclab_mimic/|scripts/imitation_learning/isaaclab_mimic/"
+        exclude: "source/isaaclab_mimic/|scripts/imitation_learning/isaaclab_mimic/|source/isaaclab_newton/isaaclab_newton/renderers/hiprt/"
+  # MIT license for the HIPRT renderer core
+  - repo: https://github.com/Lucas-C/pre-commit-hooks
+    rev: v1.5.5
+    hooks:
+      - id: insert-license
+        files: ^source/isaaclab_newton/isaaclab_newton/renderers/hiprt/.*\.py$
+        args:
+          - --license-filepath
+          - .github/LICENSE_HEADER_HIPRT.txt
   # Apache 2.0 license for mimic files
   - repo: https://github.com/Lucas-C/pre-commit-hooks
     rev: v1.5.5

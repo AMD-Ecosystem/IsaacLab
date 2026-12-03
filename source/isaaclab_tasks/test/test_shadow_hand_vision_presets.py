@@ -258,7 +258,7 @@ def test_warp_renderer_has_correct_renderer_type(shadow_hand_vision_presets):
 def test_all_renderer_presets_present(shadow_hand_vision_presets):
     """Every preset in MultiBackendRendererCfg is discoverable."""
     renderer_presets = shadow_hand_vision_presets["tiled_camera.renderer_cfg"]
-    expected_names = {"default", "isaacsim_rtx_renderer", "newton_renderer", "ovrtx_renderer"}
+    expected_names = {"default", "isaacsim_rtx_renderer", "newton_renderer", "hiprt_renderer", "ovrtx_renderer"}
     missing = expected_names - set(renderer_presets.keys())
     assert not missing, f"Renderer presets missing from collected presets: {missing}"
 
