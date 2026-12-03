@@ -33,6 +33,7 @@ _VISUALIZER_REQUIREMENTS: dict[str, SceneDataRequirement] = {
 _RENDERER_REQUIREMENTS: dict[str, SceneDataRequirement] = {
     "isaac_rtx": SceneDataRequirement(requires_usd_stage=True),
     "newton_warp": SceneDataRequirement(requires_newton_model=True),
+    "hiprt": SceneDataRequirement(requires_newton_model=True),
     "ovrtx": SceneDataRequirement(requires_newton_model=True, requires_usd_stage=True),
 }
 

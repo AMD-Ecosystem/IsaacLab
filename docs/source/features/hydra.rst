@@ -409,6 +409,8 @@ to make intent explicit on the command line.
      - Isaac Sim RTX renderer (used when no ``renderer=`` or ``presets=`` is given)
    * - ``newton_renderer``
      - Newton Warp renderer
+   * - ``hiprt_renderer``
+     - HIPRT renderer (AMD GPUs; see :ref:`overview_renderers_hiprt`)
    * - ``ovrtx_renderer``
      - OV RTX renderer
 

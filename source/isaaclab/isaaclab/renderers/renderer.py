@@ -13,7 +13,10 @@ from .base_renderer import BaseRenderer
 from .renderer_cfg import RendererCfg
 
 # This is mapping of where backends live in the isaaclab_<backend> package.
-_RENDERER_TYPE_TO_BACKEND = {"isaac_rtx": "physx", "newton_warp": "newton", "ovrtx": "ov"}
+_RENDERER_TYPE_TO_BACKEND = {"isaac_rtx": "physx", "newton_warp": "newton", "ovrtx": "ov", "hiprt": "hiprt"}
+
+# Backends that share the package of another backend: ``isaaclab_<value>`` hosts their renderer.
+_BACKEND_PACKAGES = {"hiprt": "newton"}
 
 
 class Renderer(FactoryBase, BaseRenderer):
@@ -23,11 +26,16 @@ class Renderer(FactoryBase, BaseRenderer):
         "physx": "IsaacRtxRenderer",
         "newton": "NewtonWarpRenderer",
         "ov": "OVRTXRenderer",
+        "hiprt": "HiprtRenderer",
     }
 
     @classmethod
     def _get_backend(cls, cfg: RendererCfg, *args, **kwargs) -> str:
         return _RENDERER_TYPE_TO_BACKEND.get(cfg.renderer_type, "physx")
+
+    @classmethod
+    def _get_module_name(cls, backend: str) -> str:
+        return super()._get_module_name(_BACKEND_PACKAGES.get(backend, backend))
 
     def __new__(cls, cfg: RendererCfg, *args, **kwargs) -> BaseRenderer:
         """Create a new instance of a renderer based on the backend."""

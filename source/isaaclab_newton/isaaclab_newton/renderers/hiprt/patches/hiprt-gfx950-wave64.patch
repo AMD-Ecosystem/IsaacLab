@@ -1,0 +1,92 @@
+diff --git a/contrib/Orochi/ParallelPrimitives/RadixSortKernels.h b/contrib/Orochi/ParallelPrimitives/RadixSortKernels.h
+index 3fe3729..f2f860a 100644
+--- a/contrib/Orochi/ParallelPrimitives/RadixSortKernels.h
++++ b/contrib/Orochi/ParallelPrimitives/RadixSortKernels.h
+@@ -36,6 +36,16 @@ using u8 = unsigned char;
+ using u16 = unsigned short;
+ using u32 = unsigned int;
+ using u64 = unsigned long long;
++
++#if !defined( ITS )
++// __ballot returns the whole wave. gfx950 is wave64, but this file keeps
++// WARP_SIZE at 32. Keep only the caller's 32 lanes (__lane_id() & 32 is 0 or 32).
++__device__ __forceinline__ u32 ballot32( int pred )
++{
++	const u64 wave = static_cast<u64>( __ballot( pred ) );
++	return static_cast<u32>( wave >> ( __lane_id() & 32 ) );
++}
++#endif
+ } // namespace
+
+ template<typename T>
+@@ -466,7 +476,7 @@ __device__ __forceinline__ void OnesweepReorder( RADIX_SORT_KEY_TYPE* inputKeys,
+ #if defined( ITS )
+ 			__ballot_sync( 0xFFFFFFFF,
+ #else
+-			__ballot(
++			ballot32(
+ #endif
+ 						   itemIndex < numberOfInputs );
+
+@@ -477,7 +487,7 @@ __device__ __forceinline__ void OnesweepReorder( RADIX_SORT_KEY_TYPE* inputKeys,
+ #if defined( ITS )
+ 								__ballot_sync( 0xFFFFFFFF, bit != 0 );
+ #else
+-								__ballot( bit != 0 );
++								ballot32( bit != 0 );
+ #endif
+ 			broThreads &= ~difference;
+ 		}
+diff --git a/hiprt/hiprt_common.h b/hiprt/hiprt_common.h
+index c84d892..66c63f6 100644
+--- a/hiprt/hiprt_common.h
++++ b/hiprt/hiprt_common.h
+@@ -200,7 +200,7 @@ constexpr uint32_t InstanceIDBits			 = 24u;
+ #endif
+
+ #if __gfx900__ || __gfx902__ || __gfx904__ || __gfx906__ || __gfx908__ || __gfx909__ || __gfx90a__ || __gfx90c__ || \
+-	__gfx940__ || __gfx941__ || __gfx942__
++	__gfx940__ || __gfx941__ || __gfx942__ || __gfx950__
+ constexpr uint32_t WarpSize = 64;
+ #else
+ constexpr uint32_t WarpSize		   = 32;
+diff --git a/hiprt/impl/BvhBuilderKernels.h b/hiprt/impl/BvhBuilderKernels.h
+index 64cc5d6..de5146b 100644
+--- a/hiprt/impl/BvhBuilderKernels.h
++++ b/hiprt/impl/BvhBuilderKernels.h
+@@ -141,7 +141,7 @@ HIPRT_DEVICE HIPRT_INLINE void openNodes(
+ 	const uint32_t laneIndex	= threadIdx.x % WarpSize;
+ 	const uint32_t sublaneIndex = laneIndex % BranchingFactor;
+ 	const uint32_t subwarpIndex = laneIndex / BranchingFactor;
+-	const uint64_t subwarpMask	= ( ( 1 << BranchingFactor ) - 1 )
++	const uint64_t subwarpMask	= ( ( 1ull << BranchingFactor ) - 1ull )
+ 								 << static_cast<uint64_t>( ( BranchingFactor * subwarpIndex ) );
+
+ 	bool done = childCount == BranchingFactor;
+@@ -402,7 +402,7 @@ extern "C" __global__ void PairTriangles( TriangleMesh mesh, uint2* pairIndices,
+ 		const uint32_t firstPairedLane = __ffsll( static_cast<unsigned long long>( hiprt::ballot( pairable ) ) ) - 1;
+ 		if ( firstPairedLane < WarpSize )
+ 		{
+-			activeMask &= ~( 1u << firstPairedLane );
++			activeMask &= ~( 1ull << firstPairedLane );
+ 			if ( laneIndex == firstPairedLane ) valid = false;
+
+ 			const uint32_t secondIndex = shfl( index, firstPairedLane );
+@@ -706,7 +706,7 @@ __device__ void FitBounds( Header* header, PrimitiveContainer& primitives, BoxNo
+ 	const uint32_t laneIndex	= threadIdx.x % WarpSize;
+ 	const uint32_t sublaneIndex = laneIndex % BranchingFactor;
+ 	const uint32_t subwarpIndex = laneIndex / BranchingFactor;
+-	const uint64_t subwarpMask	= ( ( 1 << BranchingFactor ) - 1 )
++	const uint64_t subwarpMask	= ( ( 1ull << BranchingFactor ) - 1ull )
+ 								 << static_cast<uint64_t>( ( BranchingFactor * subwarpIndex ) );
+
+ 	uint32_t index = threadIndex / BranchingFactor;
+@@ -1101,7 +1101,7 @@ __device__ void Collapse(
+ 	const uint32_t taskIndex	= index / BranchingFactor;
+ 	const uint32_t sublaneIndex = laneIndex % BranchingFactor;
+ 	const uint32_t subwarpIndex = laneIndex / BranchingFactor;
+-	const uint64_t subwarpMask	= ( ( 1 << BranchingFactor ) - 1 )
++	const uint64_t subwarpMask	= ( ( 1ull << BranchingFactor ) - 1ull )
+ 								 << static_cast<uint64_t>( ( BranchingFactor * subwarpIndex ) );
+
+ 	bool done = taskIndex >= maxBoxNodeCount || taskIndex >= referenceCount;
