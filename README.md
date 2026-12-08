@@ -1,8 +1,14 @@
+# Isaac Lab 3.0.0 Beta 2 with HIPRT camera rendering on AMD GPUs
+
+This branch adds a HIPRT camera renderer for Isaac Lab's Newton backend. Select the `hiprt_renderer`
+preset to render RGB and RGBA images on a ROCm-supported AMD GPU. Newton supplies other camera outputs,
+including depth and segmentation. [Renderer contribution by @AdvancedHe](https://github.com/AMD-Ecosystem/IsaacLab/commit/0bca006f6f8bd03507a162fc42468f8c3631fca0)
+
+In a headless Cartpole test on an AMD Instinct MI300A with CPU physics, HIPRT and the Newton Warp
+renderer produced identical RGB images across eight environments for all four recorded frames.
+[Build HIPRT and run the Cartpole example](docs/source/overview/core-concepts/renderers.rst#using-the-hiprt-renderer) · [Test results](https://github.com/AMD-Ecosystem/IsaacLab/pull/1)
+
 ![Isaac Lab](docs/source/_static/isaaclab.jpg)
-
----
-
-# Isaac Lab 3.0.0 Beta 2
 
 [![IsaacSim](https://img.shields.io/badge/IsaacSim-6.0.1-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)
 [![Python](https://img.shields.io/badge/python-3.12-blue.svg)](https://docs.python.org/3/whatsnew/3.12.html)
@@ -14,10 +20,10 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-yellow.svg)](https://opensource.org/license/apache-2-0)
 
 
-This is the stable release branch for Isaac Lab 3.0.0 Beta 2 and supports
-Isaac Sim 6.0.0 and 6.0.1. Use the
+This branch is based on the upstream Isaac Lab 3.0.0 Beta 2 release, which supports
+Isaac Sim 6.0.0 and 6.0.1. Use the upstream
 [`v3.0.0-beta2.patch1`](https://github.com/isaac-sim/IsaacLab/tree/v3.0.0-beta2.patch1)
-tag for a reproducible release checkout. Active feature development continues
+tag for a reproducible checkout of that release. Upstream feature development continues
 on the [`develop`](https://github.com/isaac-sim/IsaacLab/tree/develop) branch.
 
 
