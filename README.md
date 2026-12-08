@@ -2,7 +2,7 @@
 
 This branch adds a HIPRT camera renderer for Isaac Lab's Newton backend. Select the `hiprt_renderer`
 preset to render RGB and RGBA images on a ROCm-supported AMD GPU. Newton supplies other camera outputs,
-including depth and segmentation. [Renderer contribution by @AdvancedHe](https://github.com/AMD-Ecosystem/IsaacLab/commit/0bca006f6f8bd03507a162fc42468f8c3631fca0)
+including depth and segmentation.
 
 In a headless Cartpole test on an AMD Instinct MI300A with CPU physics, HIPRT and the Newton Warp
 renderer produced identical RGB images across eight environments for all four recorded frames.
